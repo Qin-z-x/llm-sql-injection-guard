@@ -36,13 +36,15 @@ jobs:
       - name: Unit tests (unittest, no third-party dependencies)
         run: python -m unittest discover -s tests -t .
 
-      - name: CLI smoke test: vulnerable SQL produces high findings
-        run: python -m sqlguard scan examples/vulnerable_query.sql --json > scan.json && python -c "import json; d=json.load(open('scan.json', encoding='utf-8')); assert d['summary']['counts']['high'] >= 4, d['summary']; print('findings:', d['summary'])"
+      - name: "CLI smoke test: vulnerable SQL produces high findings"
+        run: |
+          python -m sqlguard scan examples/vulnerable_query.sql --json > scan.json && python -c "import json; d=json.load(open('scan.json', encoding='utf-8')); assert d['summary']['counts']['high'] >= 4, d['summary']; print('findings:', d['summary'])"
 
-      - name: Safe parameterised SQL passes the strictest gate
-        run: python -m sqlguard scan examples/safe_query.sql --fail-on low
+      - name: "Safe parameterised SQL passes the strictest gate"
+        run: |
+          python -m sqlguard scan examples/safe_query.sql --fail-on low
 
-      - name: Model-generated code with SQL interpolation is flagged (expected exit 1)
+      - name: "Model-generated code with SQL interpolation is flagged (expected exit 1)"
         run: |
           set +e
           python -m sqlguard scan examples/vulnerable_model_code.py --fail-on high
@@ -51,7 +53,7 @@ jobs:
           echo "code scan exit code: $code"
           test "$code" -eq 1
 
-      - name: CI gate catches the vulnerable query (expected exit code 1)
+      - name: "CI gate catches the vulnerable query (expected exit code 1)"
         run: |
           set +e
           python -m sqlguard scan examples/vulnerable_query.sql --fail-on high
