@@ -1,0 +1,5 @@
+$ python -m sqlguard scan examples/safe_model_code.py --fail-on low
+sql-guard 0.1.0  scan  examples/safe_model_code.py  (code, 10 lines, 453 chars)
+summary: 0 finding(s): 0 high, 0 medium, 0 low
+PASS: no finding at or above severity 'low'
+[exit code: 0]

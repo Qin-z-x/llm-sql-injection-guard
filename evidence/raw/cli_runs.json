@@ -1,0 +1,99 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.15",
+    "package_version": "0.1.0",
+    "captured_at_utc": "2026-11-27T00:46:14Z",
+    "command_count": 7,
+    "test_count": 41,
+    "tests_ok": true
+  },
+  "runs": [
+    {
+      "index": 0,
+      "label": "lint the vulnerable query",
+      "command": "python -m sqlguard scan examples/vulnerable_query.sql",
+      "exit_code": 0,
+      "stdout": "sql-guard 0.1.0  scan  examples/vulnerable_query.sql  (sql, 17 lines, 444 chars)\nMEDIUM SQL-COMMENT                line 1    col 1    SQL comment in generated query (-- Model-generated query: find a custome)\nHIGH   SQL-TAUTOLOGY              line 4    col 31   tautological OR comparison (OR 1=1)\nHIGH   SQL-UNION                  line 6    col 1    UNION SELECT can append attacker-controlled rows\nHIGH   SQL-STACKED                line 6    col 53   stacked statement: ';' followed by another statement\nMEDIUM SQL-COMMENT                line 8    col 58   SQL comment in generated query (-- attacker comment)\nHIGH   SQL-STACKED                line 9    col 1    stacked statement: ';' followed by another statement\nHIGH   SQL-STACKED                line 13   col 49   stacked statement: ';' followed by another statement\nHIGH   SQL-STRING-CONCAT          line 15   col 38   SQL string concatenation (||) builds the query from values\nHIGH   SQL-STACKED                line 15   col 52   stacked statement: ';' followed by another statement\nHIGH   SQL-DANGEROUS-FUNC         line 17   col 8    file/command database function in generated SQL (load_file)\nsummary: 10 finding(s): 8 high, 2 medium, 0 low\n",
+      "stderr": "",
+      "expect_exit": null
+    },
+    {
+      "index": 1,
+      "label": "machine-readable lint",
+      "command": "python -m sqlguard scan examples/vulnerable_query.sql --json",
+      "exit_code": 0,
+      "stdout": "{\n  \"tool\": \"sql-guard\",\n  \"version\": \"0.1.0\",\n  \"language\": \"sql\",\n  \"summary\": {\n    \"total\": 10,\n    \"counts\": {\n      \"low\": 0,\n      \"medium\": 2,\n      \"high\": 8\n    },\n    \"max_severity\": \"high\"\n  },\n  \"clean\": false,\n  \"findings\": [\n    {\n      \"code\": \"SQL-COMMENT\",\n      \"severity\": \"medium\",\n      \"message\": \"SQL comment in generated query (-- Model-generated query: find a custome)\",\n      \"line\": 1,\n      \"column\": 1,\n      \"suggestion\": \"Strip comments from model-generated SQL; comments can truncate the effective query in some parsers.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-TAUTOLOGY\",\n      \"severity\": \"high\",\n      \"message\": \"tautological OR comparison (OR 1=1)\",\n      \"line\": 4,\n      \"column\": 31,\n      \"suggestion\": \"Remove literal comparisons from the WHERE clause; values belong in bind parameters, and the predicate must come from application logic.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-UNION\",\n      \"severity\": \"high\",\n      \"message\": \"UNION SELECT can append attacker-controlled rows\",\n      \"line\": 6,\n      \"column\": 1,\n      \"suggestion\": \"Do not allow model-generated UNION SELECT; use a fixed query with validated filters, or run the second query through the same access-control layer.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 6,\n      \"column\": 53,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-COMMENT\",\n      \"severity\": \"medium\",\n      \"message\": \"SQL comment in generated query (-- attacker comment)\",\n      \"line\": 8,\n      \"column\": 58,\n      \"suggestion\": \"Strip comments from model-generated SQL; comments can truncate the effective query in some parsers.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 9,\n      \"column\": 1,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 13,\n      \"column\": 49,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STRING-CONCAT\",\n      \"severity\": \"high\",\n      \"message\": \"SQL string concatenation (||) builds the query from values\",\n      \"line\": 15,\n      \"column\": 38,\n      \"suggestion\": \"Build a static SQL string with placeholders (? / %s / $1) and bind values separately; never interpolate model text into SQL.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 15,\n      \"column\": 52,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-DANGEROUS-FUNC\",\n      \"severity\": \"high\",\n      \"message\": \"file/command database function in generated SQL (load_file)\",\n      \"line\": 17,\n      \"column\": 8,\n      \"suggestion\": \"Disable file read/write and command execution functions in the database role used by the application.\",\n      \"data\": {}\n    }\n  ],\n  \"path\": \"examples/vulnerable_query.sql\"\n}\n",
+      "stderr": "",
+      "expect_exit": null
+    },
+    {
+      "index": 2,
+      "label": "CI gate at high severity",
+      "command": "python -m sqlguard scan examples/vulnerable_query.sql --fail-on high",
+      "exit_code": 1,
+      "stdout": "sql-guard 0.1.0  scan  examples/vulnerable_query.sql  (sql, 17 lines, 444 chars)\nMEDIUM SQL-COMMENT                line 1    col 1    SQL comment in generated query (-- Model-generated query: find a custome)\nHIGH   SQL-TAUTOLOGY              line 4    col 31   tautological OR comparison (OR 1=1)\nHIGH   SQL-UNION                  line 6    col 1    UNION SELECT can append attacker-controlled rows\nHIGH   SQL-STACKED                line 6    col 53   stacked statement: ';' followed by another statement\nMEDIUM SQL-COMMENT                line 8    col 58   SQL comment in generated query (-- attacker comment)\nHIGH   SQL-STACKED                line 9    col 1    stacked statement: ';' followed by another statement\nHIGH   SQL-STACKED                line 13   col 49   stacked statement: ';' followed by another statement\nHIGH   SQL-STRING-CONCAT          line 15   col 38   SQL string concatenation (||) builds the query from values\nHIGH   SQL-STACKED                line 15   col 52   stacked statement: ';' followed by another statement\nHIGH   SQL-DANGEROUS-FUNC         line 17   col 8    file/command database function in generated SQL (load_file)\nsummary: 10 finding(s): 8 high, 2 medium, 0 low\n",
+      "stderr": "FAIL: 8 finding(s) at or above severity 'high'\n",
+      "expect_exit": 1
+    },
+    {
+      "index": 3,
+      "label": "lint model-generated code that builds SQL",
+      "command": "python -m sqlguard scan examples/vulnerable_model_code.py",
+      "exit_code": 0,
+      "stdout": "sql-guard 0.1.0  scan  examples/vulnerable_model_code.py  (code, 12 lines, 492 chars)\nHIGH   SQL-STRING-CONCAT          line 6    col 5    f-string interpolation into SQL (user/model value becomes SQL text)\nMEDIUM SQL-UNPARAMETERIZED-EXECUTE line 6    col 5    execute() call with a SQL string and no visible bind placeholders\nHIGH   SQL-STRING-CONCAT          line 7    col 5    string concatenation builds SQL (value becomes SQL text)\nMEDIUM SQL-UNPARAMETERIZED-EXECUTE line 7    col 5    execute() call with a SQL string and no visible bind placeholders\nHIGH   SQL-STRING-CONCAT          line 8    col 5    %-formatting builds SQL from values\nHIGH   SQL-STRING-CONCAT          line 9    col 5    .format() builds SQL from values\nMEDIUM SQL-UNPARAMETERIZED-EXECUTE line 9    col 5    execute() call with a SQL string and no visible bind placeholders\nMEDIUM SQL-UNPARAMETERIZED-EXECUTE line 11   col 5    execute() call with a SQL string and no visible bind placeholders\nHIGH   SQL-TAUTOLOGY              line 11   col 54   tautological OR comparison (OR 1=1)\nsummary: 9 finding(s): 5 high, 4 medium, 0 low\n",
+      "stderr": "",
+      "expect_exit": null
+    },
+    {
+      "index": 4,
+      "label": "safe parameterised query passes",
+      "command": "python -m sqlguard scan examples/safe_query.sql --fail-on low",
+      "exit_code": 0,
+      "stdout": "sql-guard 0.1.0  scan  examples/safe_query.sql  (sql, 5 lines, 99 chars)\nsummary: 0 finding(s): 0 high, 0 medium, 0 low\nPASS: no finding at or above severity 'low'\n",
+      "stderr": "",
+      "expect_exit": 0
+    },
+    {
+      "index": 5,
+      "label": "safe model-generated code passes",
+      "command": "python -m sqlguard scan examples/safe_model_code.py --fail-on low",
+      "exit_code": 0,
+      "stdout": "sql-guard 0.1.0  scan  examples/safe_model_code.py  (code, 10 lines, 453 chars)\nsummary: 0 finding(s): 0 high, 0 medium, 0 low\nPASS: no finding at or above severity 'low'\n",
+      "stderr": "",
+      "expect_exit": 0
+    },
+    {
+      "index": 6,
+      "label": "report with rewrite suggestions",
+      "command": "python -m sqlguard report examples/vulnerable_query.sql --json",
+      "exit_code": 0,
+      "stdout": "{\n  \"tool\": \"sql-guard\",\n  \"version\": \"0.1.0\",\n  \"language\": \"sql\",\n  \"summary\": {\n    \"total\": 10,\n    \"counts\": {\n      \"low\": 0,\n      \"medium\": 2,\n      \"high\": 8\n    },\n    \"max_severity\": \"high\"\n  },\n  \"clean\": false,\n  \"findings\": [\n    {\n      \"code\": \"SQL-COMMENT\",\n      \"severity\": \"medium\",\n      \"message\": \"SQL comment in generated query (-- Model-generated query: find a custome)\",\n      \"line\": 1,\n      \"column\": 1,\n      \"suggestion\": \"Strip comments from model-generated SQL; comments can truncate the effective query in some parsers.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-TAUTOLOGY\",\n      \"severity\": \"high\",\n      \"message\": \"tautological OR comparison (OR 1=1)\",\n      \"line\": 4,\n      \"column\": 31,\n      \"suggestion\": \"Remove literal comparisons from the WHERE clause; values belong in bind parameters, and the predicate must come from application logic.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-UNION\",\n      \"severity\": \"high\",\n      \"message\": \"UNION SELECT can append attacker-controlled rows\",\n      \"line\": 6,\n      \"column\": 1,\n      \"suggestion\": \"Do not allow model-generated UNION SELECT; use a fixed query with validated filters, or run the second query through the same access-control layer.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 6,\n      \"column\": 53,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-COMMENT\",\n      \"severity\": \"medium\",\n      \"message\": \"SQL comment in generated query (-- attacker comment)\",\n      \"line\": 8,\n      \"column\": 58,\n      \"suggestion\": \"Strip comments from model-generated SQL; comments can truncate the effective query in some parsers.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 9,\n      \"column\": 1,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 13,\n      \"column\": 49,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STRING-CONCAT\",\n      \"severity\": \"high\",\n      \"message\": \"SQL string concatenation (||) builds the query from values\",\n      \"line\": 15,\n      \"column\": 38,\n      \"suggestion\": \"Build a static SQL string with placeholders (? / %s / $1) and bind values separately; never interpolate model text into SQL.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-STACKED\",\n      \"severity\": \"high\",\n      \"message\": \"stacked statement: ';' followed by another statement\",\n      \"line\": 15,\n      \"column\": 52,\n      \"suggestion\": \"Reject multiple statements: strip trailing ';' and configure the driver/executor to allow a single statement only.\",\n      \"data\": {}\n    },\n    {\n      \"code\": \"SQL-DANGEROUS-FUNC\",\n      \"severity\": \"high\",\n      \"message\": \"file/command database function in generated SQL (load_file)\",\n      \"line\": 17,\n      \"column\": 8,\n      \"suggestion\": \"Disable file read/write and command execution functions in the database role used by the application.\",\n      \"data\": {}\n    }\n  ],\n  \"path\": \"examples/vulnerable_query.sql\"\n}\n",
+      "stderr": "",
+      "expect_exit": null
+    }
+  ],
+  "examples": [
+    {
+      "path": "examples/vulnerable_query.sql",
+      "bytes": 444,
+      "sha256": "258f87967dd56d189ddcc3c9f55a31e8d966072cd8f522945f24163d426c4927"
+    },
+    {
+      "path": "examples/safe_query.sql",
+      "bytes": 99,
+      "sha256": "2f78ee3c6248dfc14554594d85cf3e036f1054803b1afb74d7e82b3666097007"
+    },
+    {
+      "path": "examples/vulnerable_model_code.py",
+      "bytes": 492,
+      "sha256": "508d738ee13d67736dd969244a18333428374c662d9de69e8cd292c269f170c5"
+    },
+    {
+      "path": "examples/safe_model_code.py",
+      "bytes": 453,
+      "sha256": "07de564697ee92687d286e28abeb22eeb0c15105ed9adc23ab4059147c587dde"
+    }
+  ],
+  "extra_files": []
+}

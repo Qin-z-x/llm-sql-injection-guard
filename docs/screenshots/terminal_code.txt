@@ -1,0 +1,13 @@
+$ python -m sqlguard scan examples/vulnerable_model_code.py
+sql-guard 0.1.0  scan  examples/vulnerable_model_code.py  (code, 12 lines, 492 chars)
+HIGH   SQL-STRING-CONCAT          line 6    col 5    f-string interpolation into SQL (user/model value becomes SQL text)
+MEDIUM SQL-UNPARAMETERIZED-EXECUTE line 6    col 5    execute() call with a SQL string and no visible bind placeholders
+HIGH   SQL-STRING-CONCAT          line 7    col 5    string concatenation builds SQL (value becomes SQL text)
+MEDIUM SQL-UNPARAMETERIZED-EXECUTE line 7    col 5    execute() call with a SQL string and no visible bind placeholders
+HIGH   SQL-STRING-CONCAT          line 8    col 5    %-formatting builds SQL from values
+HIGH   SQL-STRING-CONCAT          line 9    col 5    .format() builds SQL from values
+MEDIUM SQL-UNPARAMETERIZED-EXECUTE line 9    col 5    execute() call with a SQL string and no visible bind placeholders
+MEDIUM SQL-UNPARAMETERIZED-EXECUTE line 11   col 5    execute() call with a SQL string and no visible bind placeholders
+HIGH   SQL-TAUTOLOGY              line 11   col 54   tautological OR comparison (OR 1=1)
+summary: 9 finding(s): 5 high, 4 medium, 0 low
+[exit code: 0]

@@ -1,0 +1,16 @@
+$ python -m sqlguard scan examples/vulnerable_query.sql --fail-on high
+sql-guard 0.1.0  scan  examples/vulnerable_query.sql  (sql, 17 lines, 444 chars)
+MEDIUM SQL-COMMENT                line 1    col 1    SQL comment in generated query (-- Model-generated query: find a custome)
+HIGH   SQL-TAUTOLOGY              line 4    col 31   tautological OR comparison (OR 1=1)
+HIGH   SQL-UNION                  line 6    col 1    UNION SELECT can append attacker-controlled rows
+HIGH   SQL-STACKED                line 6    col 53   stacked statement: ';' followed by another statement
+MEDIUM SQL-COMMENT                line 8    col 58   SQL comment in generated query (-- attacker comment)
+HIGH   SQL-STACKED                line 9    col 1    stacked statement: ';' followed by another statement
+HIGH   SQL-STACKED                line 13   col 49   stacked statement: ';' followed by another statement
+HIGH   SQL-STRING-CONCAT          line 15   col 38   SQL string concatenation (||) builds the query from values
+HIGH   SQL-STACKED                line 15   col 52   stacked statement: ';' followed by another statement
+HIGH   SQL-DANGEROUS-FUNC         line 17   col 8    file/command database function in generated SQL (load_file)
+summary: 10 finding(s): 8 high, 2 medium, 0 low
+[stderr]
+FAIL: 8 finding(s) at or above severity 'high'
+[exit code: 1]
