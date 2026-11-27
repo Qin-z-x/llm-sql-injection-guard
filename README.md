@@ -163,6 +163,12 @@ code-mode detection and both expected outcomes of the `--fail-on high` gate.
 linter，不是 SQL 解析器也不是 WAF，不声称发现新漏洞或新 CVE；真正的修复是参数化查询 +
 单语句执行 + 最小权限数据库账号。
 
+## 视频演示
+
+B站：https://www.bilibili.com/video/BV1BE1pztEME（64 秒）
+
+视频使用本仓库自带的合成/无害样例与真实命令输出；本项目是启发式检测工具，边界见上文说明。
+
 ## License
 
 MIT -- see [LICENSE](LICENSE). Prior art acknowledged: CWE-89, OWASP SQL Injection
